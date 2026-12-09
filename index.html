@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lança</title>
+<meta name="theme-color" content="#0a0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lança">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script>
+/* Botão "Instalar o app": o Android/Chrome avisa que o app pode ser instalado (beforeinstallprompt);
+   guardamos o aviso para abrir a janela de instalação no toque. */
+window.LANCA_INSTALL=null;window.LANCA_INSTALADO=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.LANCA_INSTALL=e;window.lancaInstalarUI&&lancaInstalarUI()});
+addEventListener('appinstalled',()=>{window.LANCA_INSTALL=null;window.LANCA_INSTALADO=true;window.lancaInstalarUI&&lancaInstalarUI()});
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0e14;--panel:#111821;--card:#161f2b;--line:#243142;--ink:#e8eef6;--mute:#8696aa;--acc:#3ee0d0;--cc:#22c55e;--pb:#3b82f6;--pt:#e0218a;--no:#ef4444;--warn:#f5b942;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hide{display:none!important}
+#root{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+.scr{flex:1;overflow-y:auto;padding:12px 18px calc(96px + var(--sab));-webkit-overflow-scrolling:touch}
+.top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 18px 6px}
+.brand{font:700 22px/1 'Space Grotesk',system-ui;letter-spacing:.3px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cc)}
+.off .dot{background:var(--warn)}
+.ib{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--mute)}
+.ib svg{width:18px;height:18px}
+.spin svg{animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.where{margin:4px 0 10px;padding:10px 14px;border-radius:14px;background:linear-gradient(90deg,#3ee0d01a,#3ee0d005);border:1px solid #3ee0d040;font-size:14px}
+.where b{color:var(--acc)}
+.parc{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.parc.on{border-color:var(--acc);color:var(--acc)}
+.sw{width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:.2s}
+.on .sw{background:var(--acc)}.on .sw::after{left:19px;background:var(--bg)}
+.amt{text-align:right;font:700 44px/1.1 'Space Grotesk',system-ui;margin:14px 4px 6px}
+.amt small{font-size:20px;color:var(--mute);margin-right:6px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);font:600 22px 'Space Grotesk',system-ui;user-select:none}
+.pad button:active{background:var(--line)}
+.pad .mic{color:var(--acc)}
+.sec{margin-top:18px}
+.sec h3{font:600 12px Inter,system-ui;color:var(--mute);margin:0 0 8px;letter-spacing:.3px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 12px;border-radius:12px;text-align:left;border:1px solid transparent}
+.opt+.opt{margin-top:4px}
+.opt .r{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center}
+.opt.sel{background:var(--card);border-color:var(--line)}
+.opt.sel .r{border-color:var(--c,var(--acc))}
+.opt.sel .r::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,var(--acc))}
+.opt .lbl{flex:1}
+.opt .meta{font-size:12px;color:var(--mute)}
+.more{max-height:340px;overflow-y:auto;margin:6px 0 0 14px;padding-left:10px;border-left:1px solid var(--line)}
+.inp{width:100%;height:46px;padding:0 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:46px;height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:20px}
+.stepper .v{flex:1;text-align:center;font:700 24px 'Space Grotesk',system-ui}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick button{padding:7px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px}
+.quick button.a{border-color:var(--acc);color:var(--acc)}
+.go{width:100%;height:54px;margin-top:20px;border-radius:16px;background:var(--acc);color:#04201d;font:700 17px 'Space Grotesk',system-ui}
+.go:disabled{opacity:.35}
+.nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:#0d131bf2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--sab)}
+.nav button{flex:1;height:62px;display:grid;place-items:center;font-size:11px;color:var(--mute);gap:2px;padding-top:8px}
+.nav button.a{color:var(--acc)}
+.nav svg{width:22px;height:22px}
+.tog{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13px;padding:8px 0}
+.tog svg{width:14px;height:14px;transition:.2s}
+.tog.open svg{transform:rotate(90deg)}
+.flt{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.flt button{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.flt button.a{border-color:var(--acc);color:var(--acc)}
+.hi{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hi .bar{border-radius:4px}
+.hi .t{font-weight:600}.hi .s{font-size:12px;color:var(--mute)}
+.hi .v{text-align:right;font:600 15px 'Space Grotesk',system-ui}
+.q{padding:12px;border-radius:14px;border:1px dashed var(--warn);background:#f5b94210;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.card h4{margin:0 0 4px;font:600 15px 'Space Grotesk',system-ui}
+.card p{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.ck{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px}
+.ck input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+.btn2{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn2.p{background:var(--acc);color:#04201d;border:0}
+.btn2.d{color:var(--no)}
+.msg{font-size:13px;min-height:18px;margin-top:6px}
+.msg.e{color:var(--no)}.msg.k{color:var(--cc)}
+.ov{position:absolute;inset:0;background:#000a;display:grid;place-items:center;padding:20px;z-index:20;animation:fd .15s}
+.sheet{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px 20px 22px;animation:up .2s}
+@keyframes up{from{transform:translateY(24px);opacity:0}}@keyframes fd{from{opacity:0}}
+.cq{font-size:18px;line-height:1.45}
+.cq b{color:#fff}
+.cf{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cw{margin-top:8px;font-size:12.5px;color:var(--warn)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.yn button{height:52px;border-radius:14px;font:700 17px 'Space Grotesk',system-ui}
+.y{background:var(--cc);color:#03210f}.n{background:var(--no);color:#2a0505}
+.ok1{grid-template-columns:1fr}.ok1 button{background:var(--card);border:1px solid var(--line)}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(80px + var(--sab));z-index:30;padding:12px 14px;border-radius:14px;background:#0f2a27;border:1px solid var(--acc);font-size:14px;animation:up .2s}
+.toast.e{background:#2a1010;border-color:var(--no)}
+.inst{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:12px;border-radius:14px;border:1px solid #3ee0d066;color:var(--acc);font-weight:600;background:#3ee0d00d}
+.inst svg{width:18px;height:18px}
+.steps{margin:12px 0 0;padding-left:20px;font-size:15px;line-height:1.55}.steps li+li{margin-top:6px}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;padding:calc(20px + var(--sat)) 22px calc(30px + var(--sab));overflow-y:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- Configuração do servidor (só aparece se config.js estiver vazio) -->
+<div id="vSetup" class="center hide">
+ <div class="brand" style="font-size:28px">Lança</div>
+ <p style="color:var(--mute)">Cole o endereço do servidor (App da Web do Apps Script, terminando em <b>/exec</b>).</p>
+ <input class="inp" id="apiIn" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="none" autocorrect="off">
+ <div class="msg e" id="apiMsg"></div>
+ <button class="go" id="apiGo">Salvar</button>
+</div>
+
+<!-- Login -->
+<div id="vLogin" class="center hide">
+ <div style="text-align:center;margin-bottom:28px">
+  <img src="icons/icon-192.png" width="84" height="84" alt="" style="border-radius:22px;border:1px solid var(--line)">
+  <div class="brand" style="font-size:34px;margin-top:10px">Lança</div>
+  <div style="color:var(--mute);font-size:13px">Seus gastos, direto na planilha</div>
+ </div>
+ <form id="fLogin">
+  <input class="inp" id="lgU" placeholder="Usuário" autocomplete="username" autocapitalize="none" autocorrect="off">
+  <input class="inp" id="lgP" type="password" placeholder="Senha" autocomplete="current-password" style="margin-top:8px">
+  <label class="ck" style="margin-top:6px;color:var(--mute)"><input type="checkbox" id="lgK"> Permanecer conectado por 60 dias</label>
+  <div class="msg e" id="lgE"></div>
+  <button class="go" id="lgGo" style="margin-top:6px">Entrar</button>
+ </form>
+ <button class="inst hide" data-inst="1"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Instalar o app</button>
+</div>
+
+<!-- App -->
+<div id="vApp" class="hide" style="flex:1;display:flex;flex-direction:column;min-height:0">
+ <div class="top">
+  <img src="icons/icon-192.png" width="28" height="28" alt="" style="border-radius:8px">
+  <span class="brand">Lança</span>
+  <span style="flex:1"></span>
+  <button class="ib" id="btnRef" aria-label="Atualizar dados da planilha"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="chip" id="netChip"><span class="dot"></span><span id="netTxt">online</span></span>
+ </div>
+
+ <div id="tLancar" class="scr">
+  <div class="where" id="where">Carregando a planilha…</div>
+  <button class="parc" id="btnParc"><span>Compra parcelada</span><span class="sw"></span></button>
+  <div class="amt num" id="amt"></div>
+  <div class="pad" id="pad"></div>
+  <div class="sec hide" id="parcBox">
+   <h3>Parcelas</h3>
+   <div class="stepper"><button data-st="-1" aria-label="Menos parcelas">−</button><div class="v num" id="parcV">2x</div><button data-st="1" aria-label="Mais parcelas">+</button></div>
+   <div class="quick" id="parcQ"></div>
+   <h3 style="margin-top:14px">Descrição</h3>
+   <input class="inp" id="desc" placeholder="Ex.: joias" maxlength="60">
+  </div>
+  <div class="sec"><h3>Categoria</h3><div id="cats"></div></div>
+  <div class="sec" id="payBox"><h3>Forma de pagamento</h3><div id="pays"></div></div>
+  <button class="go" id="btnGo" disabled>Lançar</button>
+ </div>
+
+ <div id="tHist" class="scr hide">
+  <h2 class="brand" style="font-size:20px;margin:6px 0 12px">Histórico</h2>
+  <div id="qBox"></div>
+  <div class="flt" id="flt"></div>
+  <div id="hList"></div>
+  <p style="font-size:12px;color:var(--mute);margin-top:12px">Últimos 40 dias, de todos os usuários.</p>
+ </div>
+
+ <div id="tConf" class="scr hide">
+  <h2 class="brand" style="font-size:20px;margin:6px 0 4px">Configurações</h2>
+  <div style="color:var(--mute);font-size:13px" id="whoami"></div>
+  <div class="card">
+   <h4>5 categorias favoritas</h4>
+   <p id="favCount"></p>
+   <div id="favSel"></div>
+   <button class="tog" id="favTog"><svg viewBox="0 0 16 16"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Escolher categorias</span></button>
+   <div id="favList" class="more hide"></div>
+  </div>
+  <div class="card"><h4>Ordem das “Outras” categorias</h4><div id="ordOpts"></div></div>
+  <div class="card">
+   <button class="tog" id="pwTog" style="padding:0"><svg viewBox="0 0 16 16"><path d="M5 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg><h4 style="margin:0;color:var(--ink)">Alterar minha senha</h4></button>
+   <div id="pwBox" class="hide" style="margin-top:10px">
+    <input class="inp" id="pw0" type="password" placeholder="Senha atual" autocomplete="current-password">
+    <input class="inp" id="pw1" type="password" placeholder="Nova senha" style="margin-top:6px" autocomplete="new-password">
+    <input class="inp" id="pw2" type="password" placeholder="Confirmar nova senha" style="margin-top:6px" autocomplete="new-password">
+    <button class="btn2 p" id="pwGo" style="margin-top:8px">Salvar senha</button>
+    <div class="msg" id="pwMsg"></div>
+   </div>
+  </div>
+  <button class="inst hide" data-inst="1"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Instalar o app</button>
+ <button class="btn2 d" id="logout" style="margin-top:16px;width:100%">Sair</button>
+ </div>
+
+ <div id="tAdm" class="scr hide">
+  <h2 class="brand" style="font-size:20px;margin:6px 0 4px">Administração</h2>
+  <div style="color:var(--mute);font-size:13px">Usuários com acesso ao Lança</div>
+  <div id="uList"><p style="color:var(--mute)">Carregando…</p></div>
+  <div class="card">
+   <h4>Novo usuário</h4>
+   <input class="inp" id="nuU" placeholder="Usuário" autocapitalize="none" autocorrect="off">
+   <input class="inp" id="nuP" placeholder="Senha inicial" style="margin-top:6px">
+   <label class="ck"><input type="checkbox" id="nuA"> Administrador</label>
+   <button class="btn2 p" id="nuGo">Adicionar</button>
+   <div class="msg" id="nuMsg"></div>
+  </div>
+ </div>
+
+ <nav class="nav" id="nav"></nav>
+</div>
+
+<div id="ov" class="ov hide"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast hide"></div>
+</div>
+
+<script>
+{
+const MON=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MNM=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const PAY={cc:{n:'Cartão de crédito',c:'var(--cc)'},pb:{n:'Pixb',c:'var(--pb)'},pt:{n:'Pixbt',c:'var(--pt)'}};
+const PAYK={'Cartão de crédito':'cc','Pixb':'pb','Pixbt':'pt'};
+const GAP=3*60*1000, DAY=864e5;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const LS={get(k,d){try{const v=localStorage.getItem('lanca_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('lanca_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('lanca_'+k)}catch(e){}}};
+const SS={get(k){try{const v=sessionStorage.getItem('lanca_'+k);return v?JSON.parse(v):null}catch(e){return null}},set(k,v){try{sessionStorage.setItem('lanca_'+k,JSON.stringify(v))}catch(e){}},del(k){try{sessionStorage.removeItem('lanca_'+k)}catch(e){}}};
+
+let API=(window.LANCA_API_URL||'').trim()||LS.get('api','');
+let sess=null,ST=null,HISTC=[],QUEUE=[],RETRY_AT=0,LAST_SENT=0,sending=false,tab='tLancar',F=null,flt='all',favOpen=false,pwOpen=false;
+const key=k=>k+'_'+(sess?sess.me.usuario:'');
+
+/* ---------- API ---------- */
+async function api(action,data){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);let r,j;
+ try{r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,token:sess&&sess.token},data||{})),signal:ctl.signal})}
+ catch(e){throw {net:true,msg:'Sem conexão com o servidor.'}}finally{clearTimeout(t)}
+ try{j=await r.json()}catch(e){throw {net:true,msg:'Resposta inválida do servidor.'}}
+ if(!j.ok){if(j.code==='AUTH'&&action!=='login')logout(j.msg);throw j}
+ return j;
+}
+
+/* ---------- sessão ---------- */
+function loadSession(){const s=LS.get('sess',null)||SS.get('sess');if(s&&s.exp>Date.now())return s;LS.del('sess');SS.del('sess');return null}
+function saveSession(){if(sess.lembrar){LS.set('sess',sess);SS.del('sess')}else{SS.set('sess',sess);LS.del('sess')}}
+function start(){
+ if(!API){$('vSetup').classList.remove('hide');return}
+ sess=loadSession();
+ if(!sess){$('vLogin').classList.remove('hide');return}
+ enterApp();
+}
+$('apiGo').addEventListener('click',()=>{const v=$('apiIn').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v)){$('apiMsg').textContent='Endereço inválido: precisa começar com https://script.google.com/ e terminar em /exec';return}
+ API=v;LS.set('api',v);$('vSetup').classList.add('hide');start()});
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();
+ const u=$('lgU').value.trim().toLowerCase(),p=$('lgP').value,rem=$('lgK').checked;
+ if(!u||!p){$('lgE').textContent='Informe usuário e senha.';return}
+ $('lgGo').disabled=true;$('lgGo').textContent='Entrando…';$('lgE').textContent='';
+ try{const j=await api('login',{usuario:u,senha:p,lembrar:rem});sess={token:j.token,exp:j.exp,me:j.me,lembrar:rem};saveSession();$('lgP').value='';$('vLogin').classList.add('hide');enterApp()}
+ catch(err){$('lgE').textContent=err.msg||'Não foi possível entrar.'}
+ finally{$('lgGo').disabled=false;$('lgGo').textContent='Entrar'}});
+function logout(msg){
+ sess=null;LS.del('sess');SS.del('sess');ST=null;
+ $('vApp').classList.add('hide');$('ov').classList.add('hide');$('vLogin').classList.remove('hide');
+ $('lgE').textContent=msg||'';
+}
+$('logout').addEventListener('click',()=>{
+ if(QUEUE.length)modal(`<div class="cq">Há <b>${QUEUE.length}</b> lançamento(s) na fila. Eles ficam guardados neste aparelho e serão enviados quando você entrar de novo. Sair mesmo assim?</div><div class="yn"><button class="n" data-a="n">Não</button><button class="y" data-a="y">Sim</button></div>`,a=>{if(a==='y')logout();return true});
+ else logout()});
+
+function enterApp(){
+ ST=LS.get(key('state'),null);HISTC=LS.get(key('hist'),[]);QUEUE=LS.get(key('queue'),[]);
+ const t=LS.get(key('timers'),{});LAST_SENT=t.last||0;RETRY_AT=0;
+ $('vApp').classList.remove('hide');tab='tLancar';renderNav();resetForm();show();refresh();
+}
+const cfg=()=>{const c=(sess&&sess.me.config)||{};return {favs:Array.isArray(c.favs)?c.favs:[],ordem:c.ordem||'planilha'}};
+const saveQ=()=>{LS.set(key('queue'),QUEUE);LS.set(key('timers'),{last:LAST_SENT});updNet()};
+
+/* ---------- estado da planilha ---------- */
+let refreshing=false;
+async function refresh(silent){
+ if(refreshing||!sess)return;refreshing=true;$('btnRef').classList.add('spin');
+ try{const j=await api('state');ST={tab:j.tab,monthTabs:j.monthTabs,cats:j.cats,f16Busy:j.f16Busy,at:Date.now()};
+  sess.me=j.me;saveSession();LS.set(key('state'),ST);
+  const pend=LS.get(key('cfgDirty'),null);if(pend){api('settings',{settings:pend}).then(r=>{sess.me.config=r.config;saveSession();LS.del(key('cfgDirty'))}).catch(()=>{})}
+  if(!sess.me.config||!Array.isArray(sess.me.config.favs)||!sess.me.config.favs.length){sess.me.config={favs:ST.cats.filter(c=>c.H>0).slice(0,5).map(c=>c.name),ordem:cfg().ordem};saveSession()}
+  show();
+ }catch(e){if(!silent&&!e.net)toast(e.msg||'Erro ao ler a planilha.',true)}
+ finally{refreshing=false;$('btnRef').classList.remove('spin');updNet()}
+}
+$('btnRef').addEventListener('click',()=>{refresh();if(tab==='tHist')loadHist()});
+function curTab(){
+ if(!ST)return null;
+ const cm=new Date().getMonth();let best=ST.tab,bs=-99;
+ for(const t of ST.monthTabs||[]){const m=MON.indexOf(t);if(m<0)continue;let o=(m-cm+12)%12;if(o>1)o-=12;if(o>bs){bs=o;best=t}}
+ return best;
+}
+const findCat=n=>ST&&ST.cats.find(c=>c.name===n);
+
+/* ---------- navegação ---------- */
+const IC={tLancar:'<path d="M5 19L15 9M13 11l2-6h4v4l-6 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',tHist:'<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',tConf:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',tAdm:'<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 7v6M14 10h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const NM={tLancar:'Lançar',tHist:'Histórico',tConf:'Config.',tAdm:'Admin'};
+function renderNav(){const ks=['tLancar','tHist','tConf'].concat(sess.me.admin?['tAdm']:[]);
+ $('nav').innerHTML=ks.map(k=>`<button data-t="${k}" class="${k===tab?'a':''}"><svg viewBox="0 0 24 24">${IC[k]}</svg>${NM[k]}</button>`).join('')}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;renderNav();show();
+ if(tab==='tHist')loadHist();if(tab==='tAdm')loadUsers()});
+function show(){if(!sess)return;for(const k of ['tLancar','tHist','tConf','tAdm'])$(k).classList.toggle('hide',k!==tab);
+ if(tab==='tLancar')renderLancar();if(tab==='tHist')renderHist();if(tab==='tConf')renderConf()}
+
+/* ---------- lançar ---------- */
+function resetForm(){F={cents:0,parc:false,n:2,cat:null,other:false,pay:null,q:''};$('desc').value='';renderLancar()}
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','mic','0','del'].map(k=>k==='mic'?`<button class="mic" data-k="mic" aria-label="Ditar valor por voz"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0012 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`:k==='del'?`<button data-k="del" aria-label="Apagar (segure para limpar)">⌫</button>`:`<button data-k="${k}">${k}</button>`).join('');
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='mic')return voice();if(k==='del')F.cents=Math.floor(F.cents/10);else if(F.cents<1e9)F.cents=F.cents*10+ +k;renderAmt();check()});
+let delT;$('pad').addEventListener('pointerdown',e=>{if(e.target.closest('[data-k=del]'))delT=setTimeout(()=>{F.cents=0;renderAmt();check()},600)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('pad').addEventListener(ev,()=>clearTimeout(delT)));
+const renderAmt=()=>$('amt').innerHTML='<small>R$</small>'+(F.cents/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+$('btnParc').addEventListener('click',()=>{F.parc=!F.parc;renderLancar()});
+document.querySelector('.stepper').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;F.n=Math.min(48,Math.max(2,F.n+ +b.dataset.st));renderParc()});
+$('parcQ').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F.n=+b.dataset.n;renderParc()});
+$('desc').addEventListener('input',check);
+function renderParc(){$('parcV').textContent=F.n+'x';$('parcQ').innerHTML=[2,3,4,5,6,10,12].map(n=>`<button data-n="${n}" class="${n===F.n?'a':''}">${n}x</button>`).join('');check()}
+function others(){
+ const c=cfg(),cats=ST.cats.filter(x=>!c.favs.includes(x.name));
+ if(c.ordem==='alfa')return cats.slice().sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ if(c.ordem==='recentes'){const r=LS.get(key('recent'),[]);return cats.slice().sort((a,b)=>{const ia=r.indexOf(a.name),ib=r.indexOf(b.name);return (ia<0?1e4:ia)-(ib<0?1e4:ib)})}
+ return cats;
+}
+const opt=(attrs,sel,label,meta,color)=>`<button class="opt ${sel?'sel':''}" ${attrs} ${color?`style="--c:${color}"`:''}><span class="r"></span><span class="lbl">${label}</span>${meta?`<span class="meta num">${meta}</span>`:''}</button>`;
+function renderLancar(){
+ if(!F)return;
+ const t=curTab();
+ $('where').innerHTML=t?`Você está lançando em <b>${esc(t)}</b> (${MNM[MON.indexOf(t)]})`:'Carregando a planilha…';
+ $('btnParc').classList.toggle('on',F.parc);$('parcBox').classList.toggle('hide',!F.parc);$('payBox').classList.toggle('hide',F.parc);
+ renderAmt();renderParc();
+ if(!ST){$('cats').innerHTML='<p style="color:var(--mute)">Conecte-se à internet uma vez para carregar as categorias.</p>';$('pays').innerHTML='';check();return}
+ const favs=cfg().favs.filter(n=>findCat(n));
+ let h=favs.map(n=>opt(`data-cat="${esc(n)}"`,F.cat===n&&!F.other,esc(n),brl(findCat(n).H))).join('');
+ h+=opt('data-other="1"',F.other,'Outras',F.other&&F.cat?esc(F.cat):'');
+ if(F.other){h+=`<div class="more"><input class="inp" id="catQ" placeholder="Buscar categoria" value="${esc(F.q)}" style="height:42px;margin:4px 0 6px">`+
+  others().filter(c=>c.name.toLowerCase().includes(F.q.toLowerCase())).map(c=>opt(`data-cat="${esc(c.name)}" data-o="1"`,F.cat===c.name,esc(c.name),brl(c.H))).join('')+'</div>'}
+ $('cats').innerHTML=h;
+ const q=$('catQ');if(q)q.addEventListener('input',()=>{F.q=q.value;const pos=q.selectionStart;renderLancar();const n=$('catQ');n.focus();n.setSelectionRange(pos,pos)});
+ $('pays').innerHTML=Object.entries(PAY).map(([k,p])=>opt(`data-pay="${k}"`,F.pay===k,`<span style="color:${p.c};font-weight:600">${p.n}</span>`,'',p.c)).join('');
+ check();
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;
+ if(b.dataset.other){F.other=!F.other;const fav=F.cat&&cfg().favs.includes(F.cat);if(F.other===!!fav)F.cat=null}
+ else{F.cat=b.dataset.cat;F.other=!!b.dataset.o}
+ renderLancar()});
+$('pays').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;F.pay=b.dataset.pay;renderLancar()});
+function check(){$('btnGo').disabled=!(ST&&F.cents>0&&F.cat&&(F.parc?$('desc').value.trim():F.pay))}
+$('btnGo').addEventListener('click',confirmDlg);
+
+const busyMsg=()=>modal(`<div class="cq" style="font-size:17px">Uma compra parcelada ainda está sendo computada.</div><p style="color:var(--mute);font-size:13px;margin:8px 0 0">Aguarde a planilha processar a compra anterior e tente de novo.</p><div class="yn ok1"><button data-a="n">Entendi</button></div>`,()=>true);
+function confirmDlg(){
+ const t=curTab(),c=findCat(F.cat),v=F.cents/100,cat=esc(F.cat.trim().toUpperCase()),desc=$('desc').value.trim();
+ if(F.parc&&(ST.f16Busy||QUEUE.some(x=>x.tipo==='parcelado')))return busyMsg();
+ const q=F.parc?`Você deseja registrar uma compra parcelada no valor total de <b>${brl(v)}</b> em <b>${cat}</b>, em <b>${F.n}X</b>, descrita como <b>${esc(desc.toUpperCase())}</b>?`
+  :`Você deseja registrar <b>${brl(v)}</b> em <b>${cat}</b>, no <b style="color:${PAY[F.pay].c}">${PAY[F.pay].n}</b>?`;
+ let w='';
+ if(!F.parc&&v>c.H)w=c.res?`<div class="cw">Valor acima do disponível no mês: ${brl(v-Math.max(c.H,0))} sairia da reserva.</div>`:`<div class="cw">Valor acima do disponível no mês, e esta categoria não tem reserva.</div>`;
+ if(!navigator.onLine)w+=`<div class="cw">Sem internet: o lançamento fica na fila e será enviado automaticamente.</div>`;
+ modal(`<div class="cq">${q}</div>${w}<div class="cf"><span>Disponível no mês: <b class="num">${brl(c.H)}</b></span><span>Reserva: <b class="num">${c.res?brl(c.C):'sem reserva'}</b></span></div><div class="yn"><button class="n" data-a="n">Não</button><button class="y" data-a="y">Sim</button></div>`,a=>{
+  if(a!=='y')return true;
+  const it={id:uid(),criadoEm:Date.now(),aba:t,tipo:F.parc?'parcelado':'avista',valor:v,categoria:F.cat,pagto:F.parc?null:F.pay,parcelas:F.parc?F.n:null,descricao:F.parc?desc:null};
+  const r=LS.get(key('recent'),[]);LS.set(key('recent'),[F.cat].concat(r.filter(x=>x!==F.cat)).slice(0,80));
+  submit(it);return true});
+}
+async function submit(it){
+ if(QUEUE.length||!navigator.onLine){QUEUE.push(it);saveQ();resetForm();toast(navigator.onLine?'Na fila: será enviado respeitando o intervalo de 3 min.':'Sem internet: lançamento guardado na fila.');return}
+ $('btnGo').disabled=true;$('btnGo').textContent='Enviando…';
+ try{const j=await api('lancar',{item:it});applySent(j);resetForm();toast(`Lançado em ${j.tab} ✓ (${j.registro.celula.split('!')[1]})`)}
+ catch(e){
+  if(e.net){QUEUE.push(it);saveQ();resetForm();toast('Sem conexão: lançamento guardado na fila.')}
+  else if(e.code==='F16_OCUPADA'){if(ST){ST.f16Busy=true;LS.set(key('state'),ST)}busyMsg()}
+  else modal(`<div class="cq" style="font-size:17px">Não foi possível lançar.</div><p style="color:var(--mute);font-size:14px">${esc(e.msg||'Erro desconhecido')}</p><div class="yn ok1"><button data-a="n">OK</button></div>`,()=>true);
+ }finally{$('btnGo').textContent='Lançar';check()}
+}
+function applySent(j){
+ if(ST&&j.tab===ST.tab){const c=ST.cats.find(x=>x.name===j.registro.categoria);if(c){c.H=j.H;if(c.res)c.C=j.C}if(j.f16Busy)ST.f16Busy=true;LS.set(key('state'),ST)}
+ if(!j.duplicado){HISTC=[j.registro].concat(HISTC.filter(h=>h.id!==j.registro.id));LS.set(key('hist'),HISTC)}
+ if(tab==='tHist')renderHist();if(tab==='tLancar')renderLancar();
+}
+
+/* ---------- fila offline (um envio a cada 3 min) ---------- */
+async function pump(){
+ if(sending||!sess||!QUEUE.length||!navigator.onLine)return;
+ const at=Math.max(LAST_SENT+GAP,RETRY_AT);if(Date.now()<at)return;
+ sending=true;const it=QUEUE[0];
+ try{const j=await api('lancar',{item:it});QUEUE.shift();LAST_SENT=Date.now();saveQ();applySent(j);toast(`Fila: lançamento enviado (${QUEUE.length} restante${QUEUE.length===1?'':'s'}).`)}
+ catch(e){
+  if(e.net)RETRY_AT=Date.now()+30000;
+  else if(e.code==='F16_OCUPADA'){it.aviso='Aguardando a planilha liberar a compra parcelada anterior';RETRY_AT=Date.now()+GAP;saveQ()}
+  else if(e.code!=='AUTH'){it.erro=e.msg||'Erro';QUEUE.shift();const er=LS.get(key('erros'),[]);er.unshift(it);LS.set(key('erros'),er);saveQ();toast('Um lançamento da fila foi recusado. Veja o Histórico.',true)}
+ }finally{sending=false;if(tab==='tHist')renderQ()}
+}
+setInterval(()=>{pump();if(tab==='tHist'&&QUEUE.length)renderQ()},1000);
+addEventListener('online',()=>{RETRY_AT=0;updNet();refresh(true);pump()});
+addEventListener('offline',updNet);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess){refresh(true);pump()}});
+function updNet(){const on=navigator.onLine;$('netChip').classList.toggle('off',!on);
+ $('netTxt').textContent=(on?'online':'offline')+(QUEUE.length?` · fila ${QUEUE.length}`:'')}
+
+/* ---------- histórico ---------- */
+const FL=[['all','Todos'],['cc','Cartão'],['pb','Pixb'],['pt','Pixbt'],['p','Parcelado']];
+async function loadHist(){try{const j=await api('history');HISTC=j.history;LS.set(key('hist'),HISTC);renderHist()}catch(e){}}
+function hrow(h,pend){
+ const isP=h.tipo==='parcelado',pk=isP?null:(h.pagto in PAY?h.pagto:PAYK[h.pagto]),col=isP?'var(--acc)':PAY[pk].c,d=new Date(h.ts||h.criadoEm);
+ const sub=(isP?`Parcelado ${h.parcelas}x · ${esc(h.descricao)}`:PAY[pk].n)+` · ${esc(h.aba||'')}${h.usuario?' · '+esc(h.usuario):''} · ${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+ const extra=pend?(h.erro?`<div class="s" style="color:var(--no)">${esc(h.erro)} <button data-drop="${esc(h.id)}" style="color:var(--acc);text-decoration:underline">descartar</button></div>`:(h.aviso?`<div class="s" style="color:var(--warn)">${esc(h.aviso)}</div>`:'')):'';
+ return `<div class="hi"><div class="bar" style="background:${col}"></div><div><div class="t">${esc(h.categoria)}</div><div class="s">${sub}</div>${extra}</div><div class="v num">${brl(h.valor)}</div></div>`;
+}
+function renderQ(){
+ const er=LS.get(key('erros'),[]);let h='';
+ if(QUEUE.length){const at=Math.max(LAST_SENT+GAP,RETRY_AT),s=Math.max(0,Math.ceil((at-Date.now())/1000));
+  const nx=!navigator.onLine?'aguardando conexão':(s?`próximo envio em ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'enviando…');
+  h+=`<div class="q"><b>${QUEUE.length} pendente${QUEUE.length>1?'s':''}</b> · <span style="color:var(--mute)">${nx}</span>${QUEUE.map(x=>hrow(x,true)).join('')}</div>`}
+ if(er.length)h+=`<div class="q" style="border-color:var(--no);background:#ef44440d"><b>Recusados pela planilha</b>${er.map(x=>hrow(x,true)).join('')}</div>`;
+ $('qBox').innerHTML=h;
+}
+$('qBox').addEventListener('click',e=>{const b=e.target.closest('[data-drop]');if(!b)return;LS.set(key('erros'),LS.get(key('erros'),[]).filter(x=>x.id!==b.dataset.drop));renderQ()});
+function renderHist(){
+ renderQ();
+ $('flt').innerHTML=FL.map(([k,n])=>`<button data-f="${k}" class="${k===flt?'a':''}">${n}</button>`).join('');
+ const lim=Date.now()-40*DAY,ls=HISTC.filter(h=>h.ts>=lim&&(flt==='all'||(flt==='p'?h.tipo==='parcelado':h.tipo!=='parcelado'&&PAYK[h.pagto]===flt)));
+ const tot=ls.reduce((s,h)=>s+Number(h.valor),0);
+ $('hList').innerHTML=`<div style="margin:10px 0 2px;color:var(--mute);font-size:13px">${ls.length} lançamento(s) · total <b class="num" style="color:var(--ink)">${brl(tot)}</b></div>`+(ls.map(h=>hrow(h)).join('')||'<p style="color:var(--mute)">Nada por aqui com esse filtro.</p>');
+}
+$('flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;flt=b.dataset.f;renderHist()});
+
+/* ---------- configurações ---------- */
+function setCfg(c){sess.me.config=c;saveSession();LS.set(key('cfgDirty'),c);
+ api('settings',{settings:c}).then(r=>{sess.me.config=r.config;saveSession();LS.del(key('cfgDirty'))}).catch(()=>{})}
+function renderConf(){
+ const c=cfg();$('whoami').textContent=`Conectado como ${sess.me.usuario}${sess.me.admin?' (administrador)':''}`;
+ $('favCount').textContent=`${c.favs.length} de 5 escolhidas — aparecem primeiro na tela de lançamento.`;
+ $('favSel').innerHTML=c.favs.map((n,i)=>`<div class="ck" style="justify-content:space-between"><span>${i+1}. ${esc(n)}</span><button class="btn2" style="height:34px;padding:0 12px" data-rm="${esc(n)}" aria-label="Remover ${esc(n)}">✕</button></div>`).join('');
+ $('favTog').classList.toggle('open',favOpen);$('favList').classList.toggle('hide',!favOpen);
+ if(favOpen)$('favList').innerHTML=ST?ST.cats.map(x=>`<label class="ck"><input type="checkbox" data-fav="${esc(x.name)}" ${c.favs.includes(x.name)?'checked':''} ${!c.favs.includes(x.name)&&c.favs.length>=5?'disabled':''}> ${esc(x.name)}</label>`).join(''):'<p>Sem dados da planilha ainda.</p>';
+ $('ordOpts').innerHTML=[['planilha','Mesma ordem da planilha'],['alfa','Ordem alfabética'],['recentes','Usadas mais recentemente']].map(([k,n])=>opt(`data-ord="${k}"`,c.ordem===k,n)).join('');
+ $('pwTog').classList.toggle('open',pwOpen);$('pwBox').classList.toggle('hide',!pwOpen);
+}
+$('favTog').addEventListener('click',()=>{favOpen=!favOpen;renderConf()});
+$('pwTog').addEventListener('click',()=>{pwOpen=!pwOpen;renderConf()});
+$('favList').addEventListener('change',e=>{const n=e.target.dataset.fav,c=cfg();if(e.target.checked){if(c.favs.length<5)c.favs.push(n)}else c.favs=c.favs.filter(x=>x!==n);setCfg(c);renderConf()});
+$('favSel').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const c=cfg();c.favs=c.favs.filter(x=>x!==b.dataset.rm);setCfg(c);renderConf()});
+$('ordOpts').addEventListener('click',e=>{const b=e.target.closest('[data-ord]');if(!b)return;const c=cfg();c.ordem=b.dataset.ord;setCfg(c);renderConf()});
+const msg=(id,t,ok)=>{const m=$(id);m.className='msg '+(ok?'k':'e');m.textContent=t};
+$('pwGo').addEventListener('click',async()=>{
+ if($('pw1').value.length<4)return msg('pwMsg','A nova senha precisa de pelo menos 4 caracteres.');
+ if($('pw1').value!==$('pw2').value)return msg('pwMsg','As senhas não conferem.');
+ try{const j=await api('password',{atual:$('pw0').value,nova:$('pw1').value,lembrar:sess.lembrar});sess.token=j.token;sess.exp=j.exp;saveSession();
+  ['pw0','pw1','pw2'].forEach(i=>$(i).value='');msg('pwMsg','Senha alterada.',true)}
+ catch(e){msg('pwMsg',e.msg||'Erro ao alterar a senha.')}});
+
+/* ---------- admin ---------- */
+let USERS=[];
+async function loadUsers(){try{USERS=(await api('users')).users;renderAdm()}catch(e){$('uList').innerHTML=`<p class="msg e">${esc(e.msg||'Sem conexão.')}</p>`}}
+function renderAdm(){
+ $('uList').innerHTML=USERS.map((x,i)=>`<div class="card"><div style="display:flex;align-items:center;gap:8px"><h4 style="flex:1">${esc(x.usuario)}${x.admin?' <span class="chip">adm</span>':''}</h4>${x.usuario!==sess.me.usuario?`<button class="btn2 d" data-del="${i}">Remover</button>`:''}</div>
+ ${x.usuario===sess.me.usuario?'<p style="margin:6px 0 0">Para a sua senha, use Configurações.</p>':`<div style="display:flex;gap:6px;margin-top:8px"><input class="inp" id="ep${i}" placeholder="Nova senha"><button class="btn2 p" data-ep="${i}">Salvar</button></div><div class="msg" id="em${i}"></div>`}</div>`).join('');
+}
+$('uList').addEventListener('click',async e=>{const d=e.target.closest('[data-del]'),p=e.target.closest('[data-ep]');
+ if(d){const u=USERS[+d.dataset.del].usuario;modal(`<div class="cq">Remover o usuário <b>${esc(u)}</b>?</div><div class="yn"><button class="n" data-a="n">Não</button><button class="y" data-a="y">Sim</button></div>`,a=>{
+  if(a==='y')api('userDel',{usuario:u}).then(j=>{USERS=j.users;renderAdm();toast('Usuário removido.')}).catch(er=>toast(er.msg||'Erro.',true));return true})}
+ if(p){const i=+p.dataset.ep;try{USERS=(await api('userPw',{usuario:USERS[i].usuario,senha:$('ep'+i).value})).users;renderAdm();msg('em'+i,'Senha atualizada.',true)}catch(er){msg('em'+i,er.msg||'Erro.')}}});
+$('nuGo').addEventListener('click',async()=>{
+ try{USERS=(await api('userAdd',{usuario:$('nuU').value,senha:$('nuP').value,admin:$('nuA').checked})).users;$('nuU').value=$('nuP').value='';$('nuA').checked=false;renderAdm();msg('nuMsg','Usuário criado.',true)}
+ catch(e){msg('nuMsg',e.msg||'Erro.')}});
+
+/* ---------- voz ---------- */
+const W={zero:0,um:1,uma:1,dois:2,duas:2,'três':3,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,duzentas:200,trezentos:300,quatrocentos:400,quinhentos:500,seiscentos:600,setecentos:700,oitocentos:800,novecentos:900};
+function words(s){let t=0,c=0,ok=false,cents=null;
+ for(const w of s.split(/\s+/)){
+  if(cents!==null){if(w in W)cents+=W[w];continue}
+  if(w==='mil'){t+=(c||1)*1000;c=0;ok=true;continue}
+  if(!(w in W))continue;const x=W[w];
+  if(c){const pl=c%10?1:c%100?10:c%1000?100:1000;if(x>=pl&&x<100){cents=x;continue}}
+  c+=x;ok=true}
+ return ok?{v:t+c,c:cents}:null}
+function parseVoice(txt){
+ const s=String(txt).toLowerCase().replace(/r\$/g,' ').trim();
+ const m=s.match(/\d[\d.\s]*(,\d{1,2})?/);if(m){const v=parseFloat(m[0].replace(/[.\s]/g,'').replace(',','.'));if(!isNaN(v)){const rest=s.slice(m.index+m[0].length);const cm=rest.match(/(?:reais|real)?\s*e\s+(\d{1,2})\b/);return Math.round(v*100)+(cm&&!m[1]?+cm[1]:0)}}
+ const parts=s.split(/\breais\b|\breal\b|\bvírgula\b|\bvirgula\b/);
+ const r=words(parts[0]||''),p2=parts[1]?words(parts[1].replace(/centavos?/,'')):null;
+ if(!r&&!p2)return null;
+ let cents=p2?p2.v:(r&&r.c)||0;if(p2&&/v[íi]rgula/.test(s)&&!/reais|real/.test(s)&&cents<10)cents*=10;
+ return (r?r.v:0)*100+Math.min(cents,99);
+}
+function typed(note){
+ modal(`<div class="cq" style="font-size:16px"><b>Ditar valor</b></div><p style="color:var(--mute);font-size:13px;margin:4px 0 10px">${note}</p><input class="inp" id="vTxt" placeholder="Ex.: trinta e dois reais e noventa"><div class="cw" id="vErr"></div><div class="yn"><button class="n" data-a="n">Cancelar</button><button class="y" data-a="y">Usar valor</button></div>`,a=>{
+  if(a!=='y')return true;const c=parseVoice($('vTxt').value);if(c===null){$('vErr').textContent='Não entendi o valor. Tente de novo.';return false}
+  F.cents=c;renderAmt();check();return true});
+ setTimeout(()=>$('vTxt')&&$('vTxt').focus(),100);
+}
+function voice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return typed('Este aparelho não oferece ditado direto no app. Toque no campo abaixo e use o microfone do teclado.');
+ let got=false;
+ try{const r=new SR();r.lang='pt-BR';r.interimResults=false;r.maxAlternatives=3;
+  modal(`<div class="cq" style="text-align:center"><b>Ouvindo…</b><br><span style="font-size:14px;color:var(--mute)">Fale o valor, ex.: “quarenta e cinco e noventa”</span></div><div class="yn ok1"><button data-a="n">Cancelar</button></div>`,()=>{try{r.abort()}catch(e){}return true});
+  r.onresult=e=>{got=true;$('ov').classList.add('hide');let c=null;for(const alt of e.results[0]){c=parseVoice(alt.transcript);if(c!==null)break}
+   if(c===null)return toast('Não entendi o valor. Tente de novo.',true);F.cents=c;renderAmt();check()};
+  r.onerror=e=>{if(e.error==='aborted')return;$('ov').classList.add('hide');typed('Não consegui usar o microfone. Toque no campo e use o ditado do teclado.')};
+  r.onend=()=>{if(!got)$('ov').classList.add('hide')};
+  r.start();
+ }catch(e){typed('Toque no campo abaixo e use o microfone do teclado.')}
+}
+
+/* ---------- modal e toast ---------- */
+let mCb=null;
+function modal(html,cb){$('sheet').innerHTML=html;$('ov').classList.remove('hide');mCb=cb}
+$('ov').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(!mCb||mCb(b.dataset.a))$('ov').classList.add('hide')});
+let tT;function toast(t,err){const el=$('toast');el.textContent=t;el.className='toast'+(err?' e':'');clearTimeout(tT);tT=setTimeout(()=>el.classList.add('hide'),3200)}
+
+/* ---------- instalar o app ---------- */
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ehMovel=()=>ehIOS()||/Android|Mobi/i.test(navigator.userAgent);
+const jaInstalado=()=>window.LANCA_INSTALADO||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const podeInstalar=()=>!jaInstalado()&&(ehMovel()||!!window.LANCA_INSTALL);
+window.lancaInstalarUI=()=>document.querySelectorAll('[data-inst]').forEach(b=>b.classList.toggle('hide',!podeInstalar()));
+async function instalar(){
+ const ev=window.LANCA_INSTALL;
+ if(ev&&ev.prompt){try{ev.prompt();const r=await ev.userChoice;window.LANCA_INSTALL=null;if(r&&r.outcome==='accepted'){window.LANCA_INSTALADO=true;toast('Instalando o Lança…')}lancaInstalarUI();return}catch(e){}}
+ const passos=ehIOS()
+  ?['No <b>Safari</b>, toque no botão <b>Compartilhar</b> (quadrado com seta para cima), na barra de baixo.','Role e toque em <b>Adicionar à Tela de Início</b>.','Toque em <b>Adicionar</b>. O ícone da lança aparece na tela inicial.']
+  :['Toque no menu <b>⋮</b> do navegador, no canto superior direito.','Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).','Confirme em <b>Instalar</b>. O ícone da lança aparece na tela inicial.'];
+ modal(`<div class="cq"><b>Instalar o Lança</b></div><ol class="steps">${passos.map(p=>`<li>${p}</li>`).join('')}</ol><p style="color:var(--mute);font-size:13px;margin:12px 0 0">Instalado, o app abre em tela cheia pelo ícone e funciona sem internet.${ehIOS()?' No iPhone, use o Safari para instalar.':''}</p><div class="yn ok1"><button data-a="n">Entendi</button></div>`,()=>true);
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-inst]'))instalar()});
+lancaInstalarUI();
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+updNet();start();
+}
+</script>
+</body>
+</html>
