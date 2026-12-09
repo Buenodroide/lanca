@@ -32,7 +32,8 @@ function setup() {
   }
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('SECRET')) props.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
-  if (u.getLastRow() < 2) {
+  if (!listUsers_().some(function (x) { return x.admin; })) { // nenhum administrador: (re)cria o admin
+    if (findUser_('admin')) usersSheet_().deleteRow(findUser_('admin').row);
     addUser_('admin', SENHA_INICIAL_ADMIN, true);
     Logger.log('Usuário "admin" criado com a senha "' + SENHA_INICIAL_ADMIN + '". Troque-a no app em Configurações.');
   }
