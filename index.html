@@ -308,10 +308,12 @@ async function refresh(silent){
 }
 $('btnRef').addEventListener('click',()=>{refresh();if(tab==='tHist')loadHist()});
 function curTab(){
+ // Abas vêm do servidor com a ordem (ano*12+mês) tirada da data em B1. Escolhe a do mês seguinte,
+ // se existir; senão a do mês atual (vale também se o mês virar com o app sem internet).
  if(!ST)return null;
- const cm=new Date().getMonth();let best=ST.tab,bs=-99;
- for(const t of ST.monthTabs||[]){const m=MON.indexOf(t);if(m<0)continue;let o=(m-cm+12)%12;if(o>1)o-=12;if(o>bs){bs=o;best=t}}
- return best;
+ const d=new Date(),lim=d.getFullYear()*12+d.getMonth()+1;
+ const ok=(ST.monthTabs||[]).filter(t=>t&&typeof t==='object'&&t.ordem<=lim).sort((a,b)=>b.ordem-a.ordem);
+ return ok.length?ok[0].nome:ST.tab;
 }
 const findCat=n=>ST&&ST.cats.find(c=>c.name===n);
 
@@ -549,7 +551,21 @@ async function instalar(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-inst]'))instalar()});
 lancaInstalarUI();
 
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- atualização automática ----------
+   Quando uma versão nova é publicada, o service worker novo assume e a tela recarrega sozinha
+   assim que o app estiver livre (nenhum valor digitado, nenhuma janela aberta, nada sendo enviado).
+   A sessão fica guardada no aparelho, então o usuário continua conectado como estava. */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const tinhaVersao=!!navigator.serviceWorker.controller;let recarregando=false;
+ const livre=()=>!sending&&$('ov').classList.contains('hide')&&!(F&&F.cents>0)&&!$('desc').value.trim()&&!$('lgP').value;
+ const recarregarQuandoLivre=()=>{if(recarregando)return;if(livre()){recarregando=true;location.reload()}else setTimeout(recarregarQuandoLivre,3000)};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinhaVersao)recarregarQuandoLivre()});
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  const checar=()=>reg.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checar()});
+  setInterval(checar,60*60*1000);
+ }).catch(()=>{});
+}
 updNet();start();
 }
 </script>

@@ -1,6 +1,6 @@
 // Lança — service worker: guarda o app para abrir sem internet.
-const V = 'lanca-v1';
-// Ao trocar o index.html, aumente a versão (lanca-v1 → lanca-v2) para os celulares receberem a tela nova.
+const V = 'lanca-v2';
+// Ao trocar o index.html, aumente a versão (lanca-v2 → lanca-v3...) para os celulares receberem a tela nova.
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/icon.svg'];
 
 self.addEventListener('install', e => {
